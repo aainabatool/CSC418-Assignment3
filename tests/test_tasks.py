@@ -118,27 +118,26 @@ def test_12_edit_task_title(browser):
     assert task_exists(browser, "NewTitleTask09")
 
 def test_13_edit_task_description(browser):
-    add_task(browser, "EditDescriptionTask10", "Old description")
-    browser.find_element(By.CSS_SELECTOR, '[data-testid="edit-task"]').click()
-    field = browser.find_element(By.XPATH, "//textarea[@aria-label='Edit description']")
-    field.clear()
-    field.send_keys("Updated description")
-    browser.find_element(By.CSS_SELECTOR, '[data-testid="save-edit"]').click()
-    def description_is_saved(driver):
-        cards = driver.find_elements(By.CSS_SELECTOR, '[data-testid="task-item"]')
-        return any(
-            "EditDescriptionTask10" in card.text
-            and "Updated description" in card.text
-            for card in cards
-        )
-
-    WebDriverWait(browser, 15).until(description_is_saved)
+    title = f"EditDescriptionTask_{uuid.uuid4().hex[:8]}"
+    add_task(browser, title, "Old description")
 
     card = next(
         c for c in browser.find_elements(By.CSS_SELECTOR, '[data-testid="task-item"]')
-        if "EditDescriptionTask10" in c.text
+        if title in c.text
     )
-    assert "Updated description" in card.text
+    card.find_element(By.CSS_SELECTOR, '[data-testid="edit-task"]').click()
+
+    field = browser.find_element(By.XPATH, "//textarea[@aria-label='Edit description']")
+    field.clear()
+    field.send_keys("Updated description")
+
+    browser.find_element(By.CSS_SELECTOR, '[data-testid="save-edit"]').click()
+
+    def description_is_saved(driver):
+        cards = driver.find_elements(By.CSS_SELECTOR, '[data-testid="task-item"]')
+        return any(title in c.text and "Updated description" in c.text for c in cards)
+
+    WebDriverWait(browser, 15).until(description_is_saved)
 
 def test_14_delete_task(browser):
     add_task(browser, "DeleteTask11")
