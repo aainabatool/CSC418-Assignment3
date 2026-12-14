@@ -1,5 +1,6 @@
 import os
 import time
+import uuid
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -74,7 +75,7 @@ def test_08_pending_filter(browser):
     assert task_exists(browser, "PendingTask05")
 
 def test_09_completed_filter(browser):
-    title = "CompletedFilterTest09"
+    title = f"CompletedFilterTest09_{uuid.uuid4().hex[:8]}"
     add_task(browser, title)
 
     cards = browser.find_elements(By.CSS_SELECTOR, '[data-testid="task-item"]')
