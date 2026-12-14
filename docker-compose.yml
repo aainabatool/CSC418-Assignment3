@@ -1,0 +1,64 @@
+services:
+  backend:
+    build: ./app/backend
+    environment:
+      DATABASE_URL: "sqlite:////app/data/tasks.db"
+    volumes:
+      - task_data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/').read()"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./app/frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  chrome:
+    image: selenium/standalone-chrome:latest
+    shm_size: 2gb
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://localhost:4444/status
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  tests:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+    environment:
+      APP_URL: http://frontend
+      REMOTE_WEBDRIVER: http://chrome:4444
+    depends_on:
+      frontend:
+        condition: service_healthy
+      chrome:
+        condition: service_healthy
+
+volumes:
+  task_data:
