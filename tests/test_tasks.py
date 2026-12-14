@@ -123,8 +123,21 @@ def test_13_edit_task_description(browser):
     field.clear()
     field.send_keys("Updated description")
     browser.find_element(By.CSS_SELECTOR, '[data-testid="save-edit"]').click()
-    WebDriverWait(browser, 10).until(lambda d: "Updated description" in d.page_source)
-    assert "Updated description" in browser.page_source
+    def description_is_saved(driver):
+        cards = driver.find_elements(By.CSS_SELECTOR, '[data-testid="task-item"]')
+        return any(
+            "EditDescriptionTask10" in card.text
+            and "Updated description" in card.text
+            for card in cards
+        )
+
+    WebDriverWait(browser, 15).until(description_is_saved)
+
+    card = next(
+        c for c in browser.find_elements(By.CSS_SELECTOR, '[data-testid="task-item"]')
+        if "EditDescriptionTask10" in c.text
+    )
+    assert "Updated description" in card.text
 
 def test_14_delete_task(browser):
     add_task(browser, "DeleteTask11")
